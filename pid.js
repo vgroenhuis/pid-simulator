@@ -129,7 +129,9 @@ function simulateStepResponse(params) {
   const tStart = -1; // start time (s)
   const tEnd = 12;   // end time (s)
   const dt = 0.004;  // plotted sample spacing (s)
-  const subSteps = 10; // integration sub-steps per plotted sample
+  // Stiffest rate of the plant (1/s); keep h * rate well below 1 for stability.
+  const rate = (params.kd + params.c) / params.m + Math.sqrt((params.kp + params.k) / params.m);
+  const subSteps = Math.min(400, Math.max(10, Math.ceil((dt * rate) / 0.2)));
   const h = dt / subSteps;
   const n = Math.floor((tEnd - tStart) / dt) + 1;
   const stepIndex = Math.round(-tStart / dt); // sample at which the reference steps
