@@ -115,6 +115,23 @@ legend {
   font-size: 0.82rem;
 }
 
+.num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.numbox {
+  width: 6.5rem;
+  font: inherit;
+  text-align: right;
+  padding: 0.1rem 0.3rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--accent);

@@ -29,31 +29,31 @@
 
         <!-- m: mass (kg) — affects inertia; higher m slows the response -->
         <div class="slider-row">
-          <div class="slider-head"><span>m (mass)</span><span id="mOut">1.00 <span class="unit">kg</span></span></div>
+          <div class="slider-head"><span>m (mass)</span><span class="num"><input class="numbox" id="mNum" type="number" min="0.001" step="any" /><span class="unit">kg</span></span></div>
           <input id="m" type="range" min="0.01" max="8" step="0.01" value="1" />
         </div>
 
         <!-- k: spring constant (N/m) — restoring force; 0 = free mass (integrating plant) -->
         <div class="slider-row">
-          <div class="slider-head"><span>k (spring)</span><span id="kOut">0.00 <span class="unit">N/m</span></span></div>
+          <div class="slider-head"><span>k (spring)</span><span class="num"><input class="numbox" id="kNum" type="number" min="0" step="any" /><span class="unit">N/m</span></span></div>
           <input id="k" type="range" min="0" max="100" step="0.1" value="0" />
         </div>
 
         <!-- c: viscous damping (N·s/m) — dissipates energy; reduces oscillation -->
         <div class="slider-row">
-          <div class="slider-head"><span>c (damping)</span><span id="cOut">3.00 <span class="unit">N·s/m</span></span></div>
-          <input id="c" type="range" min="0" max="20" step="0.01" value="3" />
+          <div class="slider-head"><span>c (damping)</span><span class="num"><input class="numbox" id="cNum" type="number" min="0" step="0.001" /><span class="unit">N·s/m</span></span></div>
+          <input id="c" type="range" min="0" max="20" step="0.001" value="3" />
         </div>
 
         <!-- F: step disturbance force (N) — shows disturbance rejection; with Ki=0 it leaves a steady-state error -->
         <div class="slider-row">
-          <div class="slider-head"><span>F (step force)</span><span id="fOut">0.00 <span class="unit">N</span></span></div>
+          <div class="slider-head"><span>F (step force)</span><span class="num"><input class="numbox" id="fNum" type="number" step="any" /><span class="unit">N</span></span></div>
           <input id="f" type="range" min="-40" max="40" step="0.1" value="0" />
         </div>
 
         <!-- tF: time at which the step force F starts -->
         <div class="slider-row">
-          <div class="slider-head"><span>tF (force start)</span><span id="tfOut">0.00 <span class="unit">s</span></span></div>
+          <div class="slider-head"><span>tF (force start)</span><span class="num"><input class="numbox" id="tfNum" type="number" min="0" step="any" /><span class="unit">s</span></span></div>
           <input id="tf" type="range" min="0" max="11" step="0.1" value="0" />
         </div>
       </fieldset>
@@ -64,19 +64,19 @@
 
         <!-- Kp: proportional gain — speeds up response, may increase overshoot -->
         <div class="slider-row">
-          <div class="slider-head"><span>Kp</span><span id="kpOut">0.00</span></div>
+          <div class="slider-head"><span>Kp</span><span class="num"><input class="numbox" id="kpNum" type="number" min="0" step="any" /></span></div>
           <input id="kp" type="range" min="0" max="250" step="0.1" value="0" />
         </div>
 
         <!-- Ki: integral gain — eliminates steady-state error, may cause oscillation -->
         <div class="slider-row">
-          <div class="slider-head"><span>Ki</span><span id="kiOut">0.00</span></div>
+          <div class="slider-head"><span>Ki</span><span class="num"><input class="numbox" id="kiNum" type="number" min="0" step="any" /></span></div>
           <input id="ki" type="range" min="0" max="250" step="0.1" value="0" />
         </div>
 
         <!-- Kd: derivative gain — damps oscillation; acts on the output y, unfiltered -->
         <div class="slider-row">
-          <div class="slider-head"><span>Kd</span><span id="kdOut">0.00</span></div>
+          <div class="slider-head"><span>Kd</span><span class="num"><input class="numbox" id="kdNum" type="number" min="0" step="any" /></span></div>
           <input id="kd" type="range" min="0" max="80" step="0.05" value="0" />
         </div>
       </fieldset>

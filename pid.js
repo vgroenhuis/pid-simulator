@@ -26,17 +26,11 @@ const sliders = {
   kd: document.getElementById("kd")
 };
 
-// Numeric value display elements next to each slider
-const outputs = {
-  m: document.getElementById("mOut"),
-  k: document.getElementById("kOut"),
-  c: document.getElementById("cOut"),
-  f: document.getElementById("fOut"),
-  tf: document.getElementById("tfOut"),
-  kp: document.getElementById("kpOut"),
-  ki: document.getElementById("kiOut"),
-  kd: document.getElementById("kdOut")
-};
+// Numeric text boxes next to each slider (editable; may exceed the slider range)
+const nums = Object.fromEntries(Object.keys(sliders).map((key) => [key, document.getElementById(`${key}Num`)]));
+
+// Decimals shown in the text boxes when set from a slider
+const digits = { m: 2, k: 2, c: 4, f: 2, tf: 2, kp: 2, ki: 2, kd: 2 };
 
 // Statistics panel elements
 const metricsEl = {
@@ -62,30 +56,28 @@ const fixedYAxis = {
 
 // ─── Parameter helpers ───────────────────────────────────────────────────────
 
-// Read current slider positions and return all parameters as a plain object.
+// Read the numeric text boxes and return all parameters as a plain object.
+// Invalid or empty boxes fall back to the slider value; values are clamped to the box minimum.
 function getParams() {
-  return {
-    m: Number(sliders.m.value),
-    k: Number(sliders.k.value),
-    c: Number(sliders.c.value),
-    f: Number(sliders.f.value),
-    tf: Number(sliders.tf.value),
-    kp: Number(sliders.kp.value),
-    ki: Number(sliders.ki.value),
-    kd: Number(sliders.kd.value)
-  };
+  const p = {};
+  for (const key of Object.keys(sliders)) {
+    let v = Number(nums[key].value);
+    if (nums[key].value === "" || !Number.isFinite(v)) v = Number(sliders[key].value);
+    const min = nums[key].min === "" ? -Infinity : Number(nums[key].min);
+    p[key] = Math.max(v, min);
+  }
+  return p;
 }
 
-// Update the numeric value labels shown next to each slider.
-function updateValueLabels(p) {
-  outputs.m.innerHTML = `${p.m.toFixed(2)} <span class="unit">kg</span>`;
-  outputs.k.innerHTML = `${p.k.toFixed(2)} <span class="unit">N/m</span>`;
-  outputs.c.innerHTML = `${p.c.toFixed(2)} <span class="unit">N·s/m</span>`;
-  outputs.f.innerHTML = `${p.f.toFixed(2)} <span class="unit">N</span>`;
-  outputs.tf.innerHTML = `${p.tf.toFixed(2)} <span class="unit">s</span>`;
-  outputs.kp.textContent = p.kp.toFixed(2);
-  outputs.ki.textContent = p.ki.toFixed(2);
-  outputs.kd.textContent = p.kd.toFixed(2);
+// Copy a slider position into its text box.
+function syncNumFromSlider(key) {
+  nums[key].value = Number(sliders[key].value).toFixed(digits[key]);
+}
+
+// Move a slider to match a typed value (the slider clamps to its own range).
+function syncSliderFromNum(key) {
+  const v = Number(nums[key].value);
+  if (nums[key].value !== "" && Number.isFinite(v)) sliders[key].value = v;
 }
 
 // ─── Simulation ──────────────────────────────────────────────────────────────
@@ -497,7 +489,6 @@ function scheduleUpdate() {
 // Full update pipeline: read parameters → update labels → simulate → draw → metrics.
 function updateAll() {
   const p = getParams();
-  updateValueLabels(p);
   const sim = simulateStepResponse(p);
   drawPlot(sim.time, sim.ref, sim.y, autoScaleYEl.checked);
   const zeta = computeClosedLoopDampingRatio(p);
@@ -508,7 +499,7 @@ function updateAll() {
   metricsEl.overshoot.textContent = formatMetric(m.overshoot, " %", 2);
   metricsEl.settling.textContent = formatMetric(m.settlingTime, " s");
   metricsEl.sse.textContent = formatMetric(m.sse, "", 4);
-  metricsEl.dampingRatio.textContent = formatMetric(zeta, "", 3);
+  metricsEl.dampingRatio.textContent = formatMetric(zeta, "", 4);
   metricsEl.dampingType.textContent = classifyDampingType(zeta);
 
   const stability = closedLoopStability(p);
@@ -527,7 +518,10 @@ function updateAll() {
 // Set multiple sliders at once from a plain object, then re-run the update pipeline.
 function setFromObject(values) {
   for (const key of Object.keys(values)) {
-    if (sliders[key]) sliders[key].value = values[key];
+    if (sliders[key]) {
+      sliders[key].value = values[key];
+      syncNumFromSlider(key);
+    }
   }
   updateAll();
 }
@@ -538,10 +532,24 @@ document.getElementById("resetBtn").addEventListener("click", () => setFromObjec
 
 // Trigger update on both input (while dragging) and change (on release) so the
 // chart stays live whether the user drags or steps with keyboard arrows.
-Object.values(sliders).forEach((slider) => {
-  slider.addEventListener("input", scheduleUpdate);
-  slider.addEventListener("change", scheduleUpdate);
+Object.keys(sliders).forEach((key) => {
+  const onSlider = () => {
+    syncNumFromSlider(key);
+    scheduleUpdate();
+  };
+  sliders[key].addEventListener("input", onSlider);
+  sliders[key].addEventListener("change", onSlider);
+  nums[key].addEventListener("input", () => {
+    syncSliderFromNum(key);
+    scheduleUpdate();
+  });
+  nums[key].addEventListener("change", () => {
+    if (nums[key].value === "") syncNumFromSlider(key);
+    scheduleUpdate();
+  });
 });
+
+Object.keys(sliders).forEach(syncNumFromSlider);
 
 autoScaleYEl.addEventListener("change", scheduleUpdate);
 
